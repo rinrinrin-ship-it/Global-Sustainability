@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ItAcqua · Every drop counts</title>
+<style>
+:root{--navy:#202a44;--green:#06402b;--orange:#ff7800;--yellow:#f4c56a;--white:#eef4f4;--bg:#f6f8f5;--muted:#7c8784;--line:#e4eae5;--mint:#e7f3e8;--pink:#f7e9df;--red:#cb503f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:transform .15s,background .15s}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #e4a844;outline-offset:4px}
+svg{display:block}
+button{color:inherit}
+.sidebar{position:fixed;inset:0 auto 0 0;width:212px;padding:28px 20px;background:var(--navy);color:white;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-size:26px;font-weight:800;letter-spacing:-1px}
+.brand svg{width:32px;height:42px}
+.brand small{display:block;color:#aab7cb;font-size:8px;letter-spacing:2.5px;font-weight:500}
+.side-label{font-size:9px;letter-spacing:2px;color:#8e9bb2;margin:39px 10px 13px}
+.nav{display:grid;gap:8px}
+.nav button{background:transparent;border:0;padding:12px;border-radius:11px;display:flex;align-items:center;gap:11px;color:#b9c5d8;text-align:left;font-size:12px}
+.nav button:hover,.nav button.active{background:#35415c;color:white}
+.nav i{font-style:normal;font-size:18px;width:20px;text-align:center}
+.nav em{margin-left:auto;background:var(--orange);border-radius:6px;padding:1px 6px;color:white;font-style:normal;font-size:10px}
+.side-end{margin-top:auto}
+.side-message{border-radius:14px;border:1px solid #48546b;padding:16px;color:#b9c9cf;font-size:11px}
+.side-message strong{display:block;color:#f4c56a;font-size:13px;margin-bottom:4px}
+.user{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:11px}
+.avatar{height:33px;width:33px;background:#59667b;border-radius:50%;display:grid;place-items:center;font-size:10px}
+.user small{display:block;color:#aab7cb;font-size:9px}
+main{margin-left:212px}
+.topbar{padding:17px 34px;border-bottom:1px solid var(--line);background:#fff;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.house{display:flex;gap:11px;align-items:center;font-size:12px}
+.house-icon{background:var(--mint);border-radius:11px;padding:8px 12px;font-size:20px;color:var(--green)}
+.house strong{display:block}
+.house small{color:var(--muted);font-size:10px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.demo{font-size:9px;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:20px}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font-size:13px}
+.content{max-width:1400px;margin:auto;padding:27px 34px}
+.page{display:none}
+.page.active{display:block}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:23px}
+.eyebrow{font-size:9px;font-weight:750;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:7px}
+h1{font-size:29px;letter-spacing:-1px;margin:0 0 5px;line-height:1.15}
+h2{font-size:16px;margin:0;letter-spacing:-.3px}
+h3{font-size:13px;margin:0}
+p{margin:5px 0}
+.sub{font-size:11px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:11px;font-weight:650}
+.btn.green{background:var(--green);border-color:var(--green);color:white}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.soft{background:var(--mint);border-color:transparent;color:var(--green)}
+.btn:disabled{opacity:.55;cursor:default}
+.link{border:0;background:none;padding:4px 0;color:var(--green);font-size:11px;font-weight:650;text-align:left}
+.segment{display:inline-flex;background:#eaf0e9;border-radius:9px;padding:3px;gap:2px}
+.segment button{background:none;border:0;padding:6px 11px;border-radius:7px;color:var(--muted);font-size:10px}
+.segment button.on{background:#fff;color:var(--navy);box-shadow:0 2px 5px #202a4409}
+.hero{background:#e5f1e1;border:1px solid #d7e7d1;border-radius:20px;padding:25px 29px;display:grid;grid-template-columns:1fr 150px;gap:10px;position:relative;overflow:hidden}
+.hero h2{font-size:27px;line-height:1.25;letter-spacing:-.8px;max-width:510px;margin:8px 0 11px}
+.hero p{font-size:12px;color:#5b7562;max-width:470px}
+.hero .tag{background:#f8fcf2;border-radius:30px;padding:5px 10px;color:var(--green);font-size:9px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.hero .hero-foot{display:flex;align-items:center;gap:11px;margin-top:19px;flex-wrap:wrap}
+.mascot{align-self:center;justify-self:center;width:130px;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px) rotate(2deg)}}
+.mascot svg{width:100%;overflow:visible}
+.mascot-caption{font-size:9px;text-align:center;color:#54755a;margin-top:-3px}
+.alert-strip{margin:18px 0;display:flex;align-items:center;gap:13px;background:#fff2e5;border:1px solid #ffdab9;border-radius:12px;padding:15px 18px}
+.alert-strip .alert-icon{height:31px;width:31px;display:grid;place-items:center;background:#ffe1c5;color:#b45a0b;border-radius:10px;font-weight:800;flex:none}
+.alert-strip strong{font-size:12px}
+.alert-strip p{font-size:10px;color:#976844}
+.alert-strip .btn{margin-left:auto;white-space:nowrap}
+.alert-strip.resolved{background:var(--mint);border-color:#c7dfca}
+.alert-strip.resolved p{color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px 21px}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+.kpi-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:var(--white);color:var(--green)}
+.number{font-size:30px;letter-spacing:-1px;font-weight:750;margin:6px 0}
+.number small{font-size:12px;color:var(--muted);font-weight:450;letter-spacing:0}
+.kpi-foot{font-size:10px;color:var(--muted)}
+.kpi-foot b{color:var(--green);font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--line);background:#fff;border-radius:15px;overflow:hidden}
+.card-head{padding:20px 21px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pad{padding:0 21px 21px}
+.legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:9px;color:var(--muted);padding:0 21px 8px}
+.legend span{display:flex;gap:6px;align-items:center}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.dot.orange{background:var(--orange)}
+.dash{display:inline-block;width:15px;border-top:2px dashed #bba16b}
+.chart-container{position:relative;padding:0 10px}
+#chart{width:100%;height:auto}
+.chart-footer{border-top:1px solid var(--line);padding:12px 21px;font-size:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tipbox{display:none;position:absolute;top:30px;background:var(--navy);color:white;border-radius:10px;padding:11px;font-size:10px;min-width:145px;pointer-events:none;z-index:5;box-shadow:0 7px 20px #202a4420}
+.tipbox strong{display:block;font-size:17px;margin:3px 0}
+.pill{border-radius:20px;padding:4px 8px;background:var(--mint);color:var(--green);font-size:9px;font-weight:650;white-space:nowrap}
+.pill.warn{background:#fff0df;color:#ad5b14}
+.peer-intro{display:flex;align-items:center;gap:13px;padding:3px 21px 0}
+.peer-big{font-size:39px;letter-spacing:-2px;line-height:1.1;font-weight:750;color:var(--green)}
+.peer-intro p{font-size:11px;max-width:160px;color:var(--muted)}
+.people{display:flex;gap:5px;padding:14px 21px 0}
+.people span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#eef2e8;font-size:13px}
+.people span:nth-child(even){background:#f8eada}
+.compare-bars{padding:3px 21px 9px}
+.bar-label{display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px}
+.track{background:#edf2ed;height:9px;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .4s}
+.compare-bar{margin:16px 0}
+.caption{font-size:9px;line-height:1.6;color:var(--muted)}
+.lower{margin-top:20px}
+.money-card{background:#202a44;color:#fff;padding:21px;border-radius:15px;position:relative;overflow:hidden}
+.money-card:after{content:"€";position:absolute;right:15px;top:24px;font-size:90px;font-weight:800;opacity:.05;transform:rotate(-15deg);pointer-events:none}
+.money-card .sub{color:#bbc7d8}
+.money-value{font-size:38px;font-weight:750;letter-spacing:-1px;margin:11px 0 2px}
+.money-card select{background:#34415b;border:1px solid #576179;color:white;font-size:10px;padding:7px;border-radius:7px;max-width:180px}
+.money-card .link{color:var(--yellow);margin-top:12px}
+.money-row{display:flex;justify-content:space-between;font-size:10px;padding:9px 0;border-bottom:1px solid #ffffff18}
+.wallet-head{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.money-card .caption{color:#b7c5d6}
+.day-check{display:flex;gap:7px;margin:17px 0}
+.day{flex:1;text-align:center;font-size:8px;color:var(--muted)}
+.day i{display:grid;place-items:center;aspect-ratio:1;background:#f0f4ee;border-radius:50%;font-size:11px;font-style:normal;margin-bottom:5px;max-width:31px;margin-left:auto;margin-right:auto}
+.day.done i{background:#e2efdc;color:var(--green)}
+.day.today i{border:1px dashed #769a77}
+.day-check+.btn{width:100%}
+.goal-row{display:flex;align-items:center;gap:14px}
+.ring{width:91px;height:91px;flex:none}
+.goal-copy p{font-size:11px;color:var(--muted)}
+.reward-chip{display:inline-flex;gap:6px;align-items:center;background:#fff5db;color:#7c6328;font-size:9px;padding:5px 9px;border-radius:20px;margin-top:12px}
+.rooms{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+th{font-size:9px;color:var(--muted);font-weight:500;background:#fafbf8;padding:11px 21px;border-block:1px solid var(--line)}
+td{padding:14px 21px;border-bottom:1px solid #edf1ec;font-size:11px}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fbfcf8}
+.room-label{display:flex;gap:10px;align-items:center}
+.room-icon{width:31px;height:31px;border-radius:10px;background:#eef4e9;display:grid;place-items:center;color:var(--green);font-size:16px}
+.room-label strong{display:block;font-size:11px}
+.room-label small{display:block;font-size:9px;color:var(--muted)}
+.footer{display:flex;justify-content:space-between;gap:12px;padding:23px 0 4px;color:var(--muted);font-size:9px}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.explain{padding:14px 16px;background:#f1f5ed;border-radius:10px;font-size:11px;color:#627765;margin-top:16px}
+.trend-days{display:flex;align-items:end;gap:8px;height:170px;margin-top:22px}
+.trend-col{flex:1;text-align:center;font-size:8px;color:var(--muted)}
+.trend-col .pair{display:flex;gap:3px;align-items:end;height:130px;justify-content:center;margin-bottom:7px}
+.trend-col i{width:38%;background:#cad8c3;border-radius:5px 5px 0 0}
+.trend-col i:last-child{background:var(--green)}
+.goal-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.challenge{padding:23px;display:flex;flex-direction:column}
+.challenge .emoji{height:49px;width:49px;display:grid;place-items:center;background:var(--mint);border-radius:16px;font-size:24px;margin-bottom:15px}
+.challenge p{font-size:11px;color:var(--muted);min-height:49px}
+.challenge .btn{margin-top:auto}
+.challenge .track{margin:16px 0 9px}
+.badges{display:flex;gap:13px;flex-wrap:wrap;margin-top:18px}
+.badge{background:#f6f5ec;border:1px solid #ece7d4;border-radius:13px;padding:14px 16px;display:flex;gap:11px;align-items:center;min-width:170px}
+.badge span{font-size:26px}
+.badge strong{display:block;font-size:11px}
+.badge small{display:block;font-size:9px;color:var(--muted)}
+.badge.locked{opacity:.45;filter:grayscale(1)}
+.slider-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+input[type=range]{accent-color:var(--green);width:100%}
+.tips{display:flex;gap:15px;align-items:start}
+.tip-emoji{font-size:33px;background:#f9f0d7;border-radius:14px;padding:8px 13px}
+.timeline{padding:0 21px 20px}
+.event{display:flex;gap:12px;margin:16px 0}
+.event>i{height:8px;width:8px;background:#b8c7b6;border-radius:50%;margin-top:5px;flex:none}
+.event>i.orange{background:var(--orange)}
+.event strong{font-size:11px}
+.event p{font-size:10px;color:var(--muted)}
+.overlay{display:none;position:fixed;inset:0;background:#172138a6;backdrop-filter:blur(4px);padding:20px;align-items:center;justify-content:center;z-index:50}
+.overlay.open{display:flex}
+.dialog{background:var(--bg);width:min(900px,100%);max-height:93vh;overflow:auto;border-radius:19px;box-shadow:0 25px 80px #0003}
+.dialog.small{width:min(510px,100%)}
+.dialog-head{padding:23px 25px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:start;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:2}
+.dialog-head h2{font-size:22px}
+.dialog-body{padding:23px 25px}
+.detail-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.detail-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.mini-metric{border-radius:11px;border:1px solid var(--line);background:white;padding:13px}
+.mini-metric strong{display:block;font-size:23px;margin-top:5px}
+.mini-metric small{font-size:9px;color:var(--muted)}
+.plan{padding:17px 15px 9px}
+.plan svg{width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.field{display:grid;gap:7px;font-size:11px;margin:16px 0}
+.field input,.field select{border:1px solid #cfdace;background:white;border-radius:8px;padding:10px;color:var(--navy);width:100%}
+.toast{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;box-shadow:0 8px 30px #0002;border-radius:12px;padding:13px 21px;font-size:12px;max-width:90vw;z-index:100}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.confetti{position:absolute;top:-20px;width:8px;height:13px;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(550deg);opacity:0}}
+@media(max-width:1150px){.sidebar{width:185px;padding:27px 15px}main{margin-left:185px}.content{padding:25px}.topbar{padding:16px 25px}.grid{grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr)}.hero{padding:24px}.hero h2{font-size:25px}.kpi{padding:17px}.number{font-size:27px}}
+@media(max-width:950px){.grid,.insight-grid{grid-template-columns:1fr}.right-stack{display:grid;grid-template-columns:1fr 1fr;gap:18px}.right-stack .lower{margin-top:0}.right-stack .money-card{grid-column:1/-1}.goal-cards{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}}
+@media(max-width:670px){.sidebar{position:sticky;top:0;width:100%;padding:10px 15px;flex-direction:row;justify-content:space-between;align-items:center}.brand{font-size:20px}.brand svg{width:25px;height:32px}.brand small,.side-label,.side-end,.nav .nav-text,.nav em{display:none}.nav{display:flex;gap:0}.nav button{padding:9px}.nav i{width:19px;font-size:18px}main{margin:0}.topbar{padding:12px 17px}.demo{display:none}.content{padding:22px 16px}.heading{align-items:start}h1{font-size:26px}.hero{grid-template-columns:1fr 80px;padding:22px 20px}.hero h2{font-size:23px}.mascot{width:85px}.mascot-caption{font-size:8px}.hero p{font-size:11px}.hero-foot .sub{display:none}.alert-strip{flex-wrap:wrap;padding:14px}.alert-strip>div:nth-child(2){flex:1}.alert-strip .btn{margin-left:44px}.kpis{gap:9px}.kpi{padding:12px}.kpi-top{font-size:9px}.kpi-icon{display:none}.number{font-size:22px}.number small{font-size:10px}.kpi-foot{font-size:9px}.right-stack{display:block}.right-stack .lower{margin-top:18px}.hero .tag{font-size:8px}.card-head{padding:18px;flex-wrap:wrap}.footer{flex-direction:column;gap:5px}.overlay{padding:8px}.dialog{max-height:96vh}.dialog-head,.dialog-body{padding:18px}.detail-metrics{gap:7px}.mini-metric{padding:10px}.mini-metric strong{font-size:20px}.mini-metric small{font-size:8px}.heading>.segment{flex:none}.segment button{padding:6px 8px}.peer-intro p{max-width:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="brand">
+  <svg viewBox="0 0 64 80" aria-label="ItAcqua logo">
+   <path d="M32 5C24 19 7 37 7 51a25 25 0 0 0 50 0C57 37 40 19 32 5Z" fill="none" stroke="#eef4f4" stroke-width="7"/>
+   <path d="M12 59q13-10 24-3t17-1" fill="none" stroke="#379268" stroke-width="6"/>
+   <path d="m10 49 13-10 10 8 11-15h9" fill="none" stroke="#eef4f4" stroke-width="5" stroke-linejoin="round"/>
+   <circle cx="51" cy="32" r="6" fill="#ff7800"/>
+  </svg>
+  <div>ItAcqua<small>EVERY DROP COUNTS</small></div>
+ </div>
+ <div class="side-label">YOUR LITTLE WATER WORLD</div>
+ <nav class="nav" aria-label="Main navigation">
+  <button data-page="home" class="active" title="My home"><i>⌂</i><span class="nav-text">My home</span></button>
+  <button data-page="insights" title="My comparisons"><i>▥</i><span class="nav-text">My comparisons</span></button>
+  <button data-page="goals" title="Goals and little wins"><i>✦</i><span class="nav-text">Goals & little wins</span></button>
+  <button data-page="leaks" title="Leak watch"><i>◉</i><span class="nav-text">Leak watch</span><em id="navAlert">1</em></button>
+ </nav>
+ <div class="side-end">
+  <div class="side-message"><strong>Progress, at your pace.</strong>A useful check-in, a small new habit, a leak caught sooner. They all count.</div>
+  <div class="user"><div class="avatar">YOU</div><div>Your water space<small>Resident · Sample apartment</small></div></div>
+ </div>
+</aside>
+<main>
+<header class="topbar">
+ <div class="house"><span class="house-icon">⌂</span><div><strong>Casa Verde · Apartment 2B</strong><small id="householdLabel">3 people · Milan · 6 monitored zones</small></div></div>
+ <div class="top-actions"><span class="demo">INTERACTIVE CONCEPT · SAMPLE DATA</span><button class="icon-btn" onclick="openSettings()" aria-label="Edit household and tariff">⚙</button><button class="icon-btn" onclick="go('leaks')" aria-label="View leak alerts">♧ <span id="bell">1</span></button></div>
+</header>
+<div class="content">
+<section class="page active" id="home">
+ <div class="heading"><div><div class="eyebrow">A little attention. A happier home.</div><h1>Your water, your way.</h1><p class="sub" id="periodCaption"></p></div><div class="segment period"><button class="on" data-period="12">Month so far</button><button data-period="7">7 days</button></div></div>
+ <div class="hero">
+  <div>
+   <span class="tag">✦ SMALL CHANGES, REAL POTENTIAL</span>
+   <h2 id="heroTitle"></h2>
+   <p id="heroCopy"></p>
+   <div class="hero-foot"><button class="btn green" onclick="go('insights')">See my water story ↗</button><span class="sub">Made for your household, not a leaderboard.</span></div>
+  </div>
+  <div class="mascot">
+   <svg viewBox="0 0 150 175" aria-label="Friendly ItAcqua water-drop companion">
+    <ellipse cx="78" cy="162" rx="40" ry="7" fill="#a8c9a0" opacity=".3"/>
+    <path d="M76 13C65 35 26 65 26 102a50 50 0 0 0 100 0C126 65 88 35 76 13Z" fill="#06402b"/>
+    <path d="M76 25C62 48 39 67 36 91" stroke="#3d7855" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="100" rx="5" ry="7" fill="#eef4f4"/><ellipse cx="92" cy="100" rx="5" ry="7" fill="#eef4f4"/>
+    <path d="M66 119q10 10 21-1" stroke="#eef4f4" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="47" cy="115" rx="8" ry="4" fill="#74a56e"/><ellipse cx="104" cy="115" rx="8" ry="4" fill="#74a56e"/>
+    <path d="m111 31 4-10 4 10 10 4-10 4-4 10-4-10-10-4Z" fill="#f4c56a"/>
+    <path d="m26 51 2-6 3 6 6 3-6 2-3 6-2-6-6-2Z" fill="#f4c56a"/>
+   </svg>
+   <div class="mascot-caption">Your drop of encouragement.</div>
+  </div>
+ </div>
+ <div id="homeAlert"></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <div>
+   <div class="card">
+    <div class="card-head"><div><h2>Your water rhythm</h2><p class="sub">A daily picture, with unusual usage highlighted.</p></div><span class="pill" id="chartPeriod"></span></div>
+    <div class="legend"><span><i class="dot"></i> Within range</span><span><i class="dot orange"></i> Above threshold</span><span><i class="dash"></i> Possible leak threshold</span></div>
+    <div class="chart-container"><svg viewBox="0 0 720 275" id="chart" role="img" aria-label="Daily water consumption and leak threshold"></svg><div class="tipbox" id="chartTip"></div></div>
+    <div class="chart-footer"><span class="sub">Hover or tap readings. Orange points open the laundry investigation.</span><button class="link" onclick="go('leaks')">Leak watch →</button></div>
+   </div>
+   <div class="card lower">
+    <div class="card-head"><div><h2>A little win to work towards</h2><p class="sub">Your personal goal · 1–12 November</p></div><button class="link" onclick="go('goals')">Make it mine →</button></div>
+    <div class="pad" id="homeGoal"></div>
+   </div>
+   <div class="card lower">
+    <div class="card-head"><div><h2>Room by room</h2><p class="sub">12 Nov · Select a zone to explore its sensor.</p></div><span class="pill">6 connected</span></div>
+    <div class="rooms"><table><thead><tr><th>ROOM / SENSOR</th><th>DAY USAGE</th><th>LATEST FLOW</th><th>STATUS</th></tr></thead><tbody id="rooms"></tbody></table></div>
+   </div>
+  </div>
+  <div class="right-stack">
+   <div class="card">
+    <div class="card-head"><h2>How do I compare?</h2><span aria-hidden="true">⌂ ⌂</span></div>
+    <div style="padding:0 21px 16px"><div class="segment benchmark"><button class="on" data-benchmark="similar">Similar homes</button><button data-benchmark="area">My area</button></div></div>
+    <div class="peer-intro"><div class="peer-big" id="peerPercent"></div><p id="peerCopy"></p></div>
+    <div class="people" aria-hidden="true"><span>⌂</span><span>⌂</span><span>⌂</span><span>⌂</span><span>⌂</span></div>
+    <div class="compare-bars" id="peerBars"></div>
+    <div class="pad"><p class="caption" id="peerSource"></p><button class="link" onclick="openInfo('comparison')">What makes this comparison fair? ↗</button></div>
+   </div>
+   <div class="money-card lower">
+    <div class="wallet-head"><h2>Your water wallet</h2><span style="font-size:21px;color:#f4c56a">◈</span></div>
+    <p class="sub">Estimated variable water charges</p>
+    <div style="margin-top:13px"><select id="moneyCompare" aria-label="Choose savings comparison"><option value="last">vs. last month’s matching days</option><option value="peer">vs. selected home benchmark</option></select></div>
+    <div class="money-value" id="savedMoney"></div>
+    <p class="sub" id="moneyDescription"></p>
+    <div style="margin-top:14px" id="moneyRows"></div>
+    <button class="link" onclick="openInfo('money')">Show me the maths ↗</button>
+    <p class="caption">Illustrative estimate, not your bill. Fixed charges excluded.</p>
+   </div>
+   <div class="card lower">
+    <div class="card-head"><div><h2>Your daily drop</h2><p class="sub">A small moment to know your home.</p></div><span>✦</span></div>
+    <div class="pad"><div id="checkDays" class="day-check"></div><button class="btn soft" id="checkButton" onclick="checkIn()">✓ I checked my water today</button><p class="caption" style="margin-top:10px">Check-ins celebrate curiosity. They don’t count as water saved. Missing a day is okay.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="insights">
+ <div class="heading"><div><div class="eyebrow">Your context. Your progress.</div><h1>A clearer water story.</h1><p class="sub">Same-length periods. Per-person comparisons. Useful context.</p></div><button class="btn" onclick="openSettings()">Adjust my household ⚙</button></div>
+ <div class="kpis" id="insightKpis"></div>
+ <div class="insight-grid">
+  <div class="card"><div class="card-head"><div><h2>You, then and now</h2><p class="sub" id="trendCaption"></p></div><span class="pill">Matched days</span></div><div class="pad"><div class="legend" style="padding:0"><span><i class="dot" style="background:#cad8c3"></i> October</span><span><i class="dot"></i> November</span></div><div id="trendDays" class="trend-days"></div><div class="explain" id="trendExplain"></div></div></div>
+  <div class="card"><div class="card-head"><h2>A fairer neighbourhood comparison</h2></div><div class="pad"><div class="segment benchmark"><button class="on" data-benchmark="similar">Similar homes</button><button data-benchmark="area">My area</button></div><div id="insightBars"></div><p class="caption" id="insightSource"></p><div class="explain">Everyone’s needs are different. Household size is normalised here; guests, accessibility needs, gardens and time at home can still change consumption. This is context, not a score.</div></div></div>
+  <div class="card"><div class="card-head"><h2>Where your money estimate comes from</h2><span>€</span></div><div class="pad"><div id="costBreakdown"></div><p class="caption">Both periods use the same illustrative price to isolate the effect of water volume. This is not a comparison of actual bills.</p><button class="link" onclick="openSettings()">Change the assumed price →</button></div></div>
+  <div class="card"><div class="card-head"><h2>One idea for your next little win</h2><button class="link" onclick="nextTip()">Another idea ↻</button></div><div class="pad" id="tipContent"></div></div>
+ </div>
+</section>
+
+<section class="page" id="goals">
+ <div class="heading"><div><div class="eyebrow">Small habits. No pressure.</div><h1>Make every drop a little better.</h1><p class="sub">Set a goal that fits your household, then watch your own progress.</p></div><span class="pill">Your pace, always</span></div>
+ <div class="insight-grid">
+  <div class="card"><div class="card-head"><h2>Choose your daily water goal</h2><span>◎</span></div><div class="pad"><p class="sub">Average litres per person, per day · Month so far</p><div class="slider-row"><div class="number"><span id="goalValue">120</span> <small>L / person / day</small></div><span class="pill" id="goalState"></span></div><input type="range" min="90" max="180" step="5" value="120" id="goalSlider" aria-label="Daily litres per person goal"><div style="display:flex;justify-content:space-between" class="caption"><span>90 L · More ambitious</span><span>180 L · More room</span></div><div id="goalPreview" class="explain"></div><button class="btn green" style="margin-top:15px" onclick="saveGoal()">Keep this goal</button><p class="caption" style="margin-top:10px">A personal preference, not a health or essential-use limit. Adjust for your household’s needs.</p></div></div>
+  <div class="card"><div class="card-head"><h2>Your little-win collection</h2><span>✦</span></div><div class="pad"><p class="sub">Separate rewards for learning, habits and measured progress.</p><div class="badges" id="badges"></div><p class="caption" style="margin-top:16px">No water-saving claim is awarded just for checking in or acknowledging a leak.</p></div></div>
+ </div>
+ <div class="goal-cards lower" id="challenges"></div>
+ <div class="card lower"><div class="card-head"><h2>Something worth coming back for</h2></div><div class="pad"><p class="sub">See how your daily rhythm changes, check your goal’s progress and review new sensor readings after a repair. The most valuable win is understanding your own home.</p></div></div>
+</section>
+
+<section class="page" id="leaks">
+ <div class="heading"><div><div class="eyebrow">A watchful eye, without the worry.</div><h1>Let’s keep your home flowing.</h1><p class="sub">Leak detection stays visible, even when you’re exploring your savings.</p></div><button class="btn" onclick="resetLeak()">↺ Reset leak demo</button></div>
+ <div id="leakBanner"></div>
+ <div class="grid">
+  <div class="card"><div class="card-head"><h2>Laundry branch investigation</h2><span class="pill warn" id="leakPhase"></span></div><div class="timeline" id="leakTimeline"></div><div class="pad"><button class="btn orange" onclick="openZone('laundry')">Locate & investigate →</button></div></div>
+  <div class="card"><div class="card-head"><h2>Why this is worth a look</h2></div><div class="pad"><div class="number" id="leakFlow">8 <small>L/h latest branch flow</small></div><p class="sub">Expected range in this sample: up to 3 L/h.</p><div class="explain">A sustained flow during quiet hours can indicate a leak, an appliance running or another change in use. Inspect the monitored branch to confirm the cause.</div><p class="caption" style="margin-top:16px">Potential loss is not counted as confirmed savings. A repair and a verified comparison are needed before attributing a benefit.</p></div></div>
+ </div>
+</section>
+
+<div class="footer"><span>ItAcqua · A little more awareness. A little less waste.</span><span>Sample period: 1–12 Nov 2026 · Synthetic readings & benchmarks · No connected meters</span></div>
+</div>
+</main>
+
+<div class="overlay" id="overlay">
+ <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><div><div class="eyebrow" id="dialogEyebrow"></div><h2 id="dialogTitle"></h2><p class="sub" id="dialogSub"></p></div><button class="icon-btn" id="closeModal" onclick="closeModal()" aria-label="Close dialog">✕</button></div>
+  <div class="dialog-body" id="dialogBody"></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="celebrate" id="celebrate" aria-hidden="true"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const f=v=>new Intl.NumberFormat("en-GB",{maximumFractionDigits:0}).format(v);
+const euro=v=>new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR"}).format(v);
+const current=[350,328,342,305,330,349,310,318,335,320,492,448];
+const previous=[410,390,420,405,400,425,430,410,395,415,420,405];
+const rooms=[
+ {id:"bath",name:"Main bathroom",sensor:"IA-201",icon:"◉",used:148,flow:2,threshold:4,position:"Bathroom · shower and basin supply",pipe:"P-2B · Bathroom branch",x:100,y:100},
+ {id:"kitchen",name:"Kitchen",sensor:"IA-202",icon:"⌑",used:85,flow:1,threshold:3,position:"Kitchen · under-sink supply",pipe:"P-2K · Kitchen branch",x:290,y:100},
+ {id:"laundry",name:"Laundry room",sensor:"IA-203",icon:"▣",used:141,flow:8,threshold:3,position:"Utility room · washing-machine and sink supply",pipe:"P-2L · Laundry branch",x:100,y:200},
+ {id:"guest",name:"Guest bathroom",sensor:"IA-204",icon:"◈",used:36,flow:.5,threshold:2,position:"Guest bathroom · cistern and basin",pipe:"P-2G · Guest branch",x:290,y:200},
+ {id:"garden",name:"Terrace plants",sensor:"IA-205",icon:"♧",used:24,flow:0,threshold:2,position:"Terrace · watering tap",pipe:"P-2T · Terrace branch",x:100,y:300},
+ {id:"shared",name:"Utility tap",sensor:"IA-206",icon:"⌁",used:14,flow:.5,threshold:2,position:"Hall cupboard · utility tap",pipe:"P-2U · Utility branch",x:290,y:300}
+];
+let period=12,benchmark="similar",persons=3,tariff=3.2,goal=120,draftGoal=120;
+let checked=false,phase="new",tipIndex=0,learning=false,habit=false,lastFocus=null,toastTimer;
+let modalKind="",selectedZone="laundry",falseFeedback=false;
+const tips=[
+ {icon:"◷",title:"Try a slightly shorter shower.",text:"Choose a duration that feels comfortable. Compare your bathroom readings over a few similar days before judging the effect."},
+ {icon:"▣",title:"Let the next laundry load fill up.",text:"Where practical, run a full load and use a suitable efficient programme. Record the habit, then let your meter show what changes."},
+ {icon:"⌑",title:"Give your taps a quiet-minute check.",text:"When no water should be running, inspect accessible taps and connections. If flow continues, check appliances and investigate the monitored branch."}
+];
+const activeLeak=()=>phase!=="resolved";
+function metrics(){
+ const a=current.slice(-period),b=previous.slice(-period),used=sum(a),prior=sum(b),perPerson=used/period/persons;
+ const peer=benchmark==="similar"?145:155;
+ return {a,b,used,prior,perPerson,peer,peerTotal:peer*period*persons,saved:prior-used,percent:(prior-used)/prior*100};
+}
+function go(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function toast(message){
+ clearTimeout(toastTimer);$("toast").textContent=message;$("toast").style.display="block";
+ toastTimer=setTimeout(()=>{$("toast").style.display="none"},4500);
+}
+function kpi(label,value,unit,foot,icon){
+ return '<div class="kpi"><div class="kpi-top">'+label+'<span class="kpi-icon">'+icon+'</span></div><div class="number">'+value+' <small>'+unit+'</small></div><div class="kpi-foot">'+foot+'</div></div>';
+}
+function status(room){
+ return room.id==="laundry"&&activeLeak()?'<span class="pill warn">Needs a look</span>':'<span class="pill">Within range</span>';
+}
+function alertBanner(){
+ return activeLeak()?'<div class="alert-strip"><span class="alert-icon">!</span><div><strong>A small signal worth checking.</strong><p>Your laundry branch is using more water than expected. Let’s take a look.</p></div><button class="btn orange" onclick="openZone(\'laundry\')">Find the source →</button></div>':
+ '<div class="alert-strip resolved"><span class="alert-icon" style="background:#d2e7d0;color:#06402b">✓</span><div><strong>The latest laundry reading is back in range.</strong><p>Demo verification complete. Earlier usage remains in your history.</p></div><button class="btn" onclick="openZone(\'laundry\')">See the follow-up →</button></div>';
+}
+function compareBar(label,value,max,color,unit="L / person / day"){
+ return '<div class="compare-bar"><div class="bar-label"><span>'+label+'</span><strong>'+f(value)+' '+unit+'</strong></div><div class="track"><i style="width:'+Math.min(100,value/max*100)+'%;background:'+color+'"></i></div></div>';
+}
+function sourceText(){
+ return benchmark==="similar"?
+ 'Synthetic benchmark: 40 example apartments with '+persons+' occupants, no private garden. Normalised per person, per day. Not real customer data.':
+ 'Synthetic benchmark: 120 example Milan-area households with mixed housing types. Normalised per person, per day. Not an official area average.';
+}
+function render(){
+ const m=metrics(),percent=Math.abs(m.percent).toFixed(0),lower=m.saved>=0;
+ $("householdLabel").textContent=persons+" people · Milan · 6 monitored zones";
+ $("periodCaption").textContent=(period===12?"1–12":"6–12")+" November 2026 · Your household’s sample water story";
+ $("heroTitle").textContent=lower?"A little less water. A little more to smile about.":"Every new reading is a chance to learn.";
+ $("heroCopy").textContent="Your household used "+percent+"% "+(lower?"less":"more")+" water than the matching "+period+" days in October. "+(activeLeak()?"There’s also a laundry signal to check below.":"Your latest laundry sample is now within range.");
+ $("homeAlert").innerHTML=alertBanner();$("leakBanner").innerHTML=alertBanner();
+ $("kpis").innerHTML=kpi("Water used",f(m.used),"L",'<b>'+f(m.perPerson)+' L</b> per person / day',"⌁")+
+ kpi(lower?"Less than last month":"More than last month",f(Math.abs(m.saved)),"L",'<b>'+percent+'% '+(lower?"lower":"higher")+'</b> · Matching days',"↘")+
+ kpi("Estimated water charges",euro(m.used/1000*tariff),"","Volume only · "+euro(tariff)+" / m³","€");
+ $("insightKpis").innerHTML=kpi("Your daily average",f(m.perPerson),"L / person","Normalised by "+persons+" occupants","⌂")+
+ kpi("Matching October average",f(m.prior/period/persons),"L / person","Same number of days","◷")+
+ kpi("Selected comparison average",f(m.peer),"L / person",benchmark==="similar"?"Synthetic similar-household sample":"Synthetic area household sample","⌂");
+ const diff=(m.peer-m.perPerson)/m.peer*100;
+ $("peerPercent").textContent=Math.abs(diff).toFixed(0)+"%";
+ $("peerCopy").textContent=(diff>=0?"less":"more")+" water per person than the selected sample average.";
+ const max=Math.max(m.perPerson,m.peer)*1.15;
+ const bars=compareBar("Your household",m.perPerson,max,"#06402b")+compareBar(benchmark==="similar"?"Similar-home average":"Area sample average",m.peer,max,"#c4d4b9");
+ $("peerBars").innerHTML=bars;$("insightBars").innerHTML=bars;
+ $("peerSource").textContent=sourceText();$("insightSource").textContent=sourceText();
+ $("chartPeriod").textContent=period===12?"1–12 Nov":"6–12 Nov";
+ $("navAlert").textContent=activeLeak()?"1":"0";$("bell").textContent=activeLeak()?"1":"0";
+ $("rooms").innerHTML=rooms.map(r=>'<tr role="button" tabindex="0" aria-label="Explore '+r.name+'" onclick="openZone(\''+r.id+'\')" onkeydown="if(event.key===\'Enter\')openZone(\''+r.id+'\')"><td><div class="room-label"><span class="room-icon">'+r.icon+'</span><div><strong>'+r.name+'</strong><small>'+r.sensor+' · Apartment 2B</small></div></div></td><td>'+r.used+' L</td><td>'+(r.id==="laundry"&&!activeLeak()?1:r.flow)+' L/h</td><td>'+status(r)+'</td></tr>').join("");
+ renderWallet();renderChart();renderGoal();renderChecks();renderInsights();renderLeak();
+}
+function renderWallet(){
+ const m=metrics(),base=$("moneyCompare").value==="last"?m.prior:m.peerTotal,delta=(base-m.used)/1000*tariff;
+ $("savedMoney").textContent=euro(Math.abs(delta));
+ $("moneyDescription").textContent="Estimated "+(delta>=0?"lower":"higher")+" variable charges "+($("moneyCompare").value==="last"?"than October’s matching days.":"than the selected sample benchmark.");
+ $("moneyRows").innerHTML='<div class="money-row"><span>Your selected period</span><strong>'+euro(m.used/1000*tariff)+'</strong></div><div class="money-row"><span>Comparison estimate</span><strong>'+euro(base/1000*tariff)+'</strong></div><div class="money-row"><span>Assumed price</span><strong>'+euro(tariff)+' / m³</strong></div>';
+}
+function renderChart(){
+ const m=metrics(),a=m.a,threshold=430,W=720,H=275,L=48,R=23,T=24,B=43,max=600;
+ const x=i=>L+i*(W-L-R)/(a.length-1),y=v=>H-B-v/max*(H-T-B);
+ let svg='<defs><linearGradient id="waterArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06402b" stop-opacity=".12"/><stop offset="1" stop-color="#06402b" stop-opacity=".01"/></linearGradient></defs>';
+ [0,150,300,450,600].forEach(v=>{svg+='<path d="M'+L+' '+y(v)+'H'+(W-R)+'" stroke="#e9eee6" stroke-dasharray="3 5"/><text x="'+(L-10)+'" y="'+(y(v)+4)+'" font-size="9" text-anchor="end" fill="#8a9589">'+v+'</text>'});
+ svg+='<text x="'+L+'" y="13" fill="#8a9589" font-size="9">L / day</text>';
+ svg+='<path d="M'+L+' '+(H-B)+'L'+a.map((v,i)=>x(i)+','+y(v)).join("L")+'L'+x(a.length-1)+' '+(H-B)+'Z" fill="url(#waterArea)"/>';
+ svg+='<path d="M'+L+' '+y(threshold)+'H'+(W-R)+'" stroke="#bba16b" stroke-width="1.5" stroke-dasharray="5 5"/>';
+ function line(p,q,color){return '<path d="M'+p.join(",")+'L'+q.join(",")+'" stroke="'+color+'" stroke-width="3" stroke-linecap="round" fill="none"/>'}
+ for(let i=1;i<a.length;i++){
+  let p=[x(i-1),y(a[i-1])],q=[x(i),y(a[i])],d0=a[i-1]-threshold,d1=a[i]-threshold;
+  if((d0>0)!==(d1>0)){
+   const t=-d0/(d1-d0),c=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+   svg+=line(p,c,d0>0?"#ff7800":"#06402b")+line(c,q,d1>0?"#ff7800":"#06402b");
+  }else svg+=line(p,q,d1>0?"#ff7800":"#06402b");
+ }
+ a.forEach((v,i)=>{
+  const day=13-a.length+i;
+  svg+='<text x="'+x(i)+'" y="'+(H-17)+'" text-anchor="middle" font-size="9" fill="#8a9589">'+day+' Nov</text><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+(v>threshold?"#ff7800":"#06402b")+'" stroke="white" stroke-width="2"/><circle class="point" data-i="'+i+'" cx="'+x(i)+'" cy="'+y(v)+'" r="13" fill="transparent" tabindex="0" role="button" style="cursor:pointer" aria-label="'+day+' November, '+v+' litres. '+(v>threshold?"Above threshold. Open investigation.":"Within range. View details.")+'"/>';
+ });
+ $("chart").innerHTML=svg;
+ document.querySelectorAll(".point").forEach(el=>{
+  const i=+el.dataset.i,day=13-a.length+i;
+  const show=()=>{
+   $("chartTip").innerHTML=day+' November<strong>'+a[i]+' L</strong>October, same day: '+m.b[i]+' L<br><span style="color:'+(a[i]>threshold?"#ffc18b":"#b6dba8")+'">'+(a[i]>threshold?"Above daily threshold":"Within daily range")+'</span>';
+   $("chartTip").style.display="block";$("chartTip").style.left=Math.min(72,x(i)/W*100)+"%";
+  };
+  el.onmouseenter=show;el.onfocus=show;
+  el.onmouseleave=el.onblur=()=>{$("chartTip").style.display="none"};
+  el.onclick=()=>{if(a[i]>threshold)openZone("laundry");else openReading(day,a[i],m.b[i])};
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.onclick()}};
+ });
+}
+function ring(progress,label){
+ const p=Math.max(0,Math.min(100,progress));
+ return '<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="'+label+'"><circle cx="50" cy="50" r="40" fill="none" stroke="#eaf0e3" stroke-width="8"/><circle cx="50" cy="50" r="40" fill="none" stroke="#06402b" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+p*2.513+' 251.3" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" fill="#06402b" font-size="22" font-weight="750">'+Math.round(p)+'%</text><text x="50" y="64" text-anchor="middle" fill="#7c8784" font-size="8">DAYS ON GOAL</text></svg>';
+}
+function renderGoal(){
+ const avg=sum(current)/12/persons,onDays=current.filter(v=>v/persons<=goal).length;
+ $("homeGoal").innerHTML='<div class="goal-row">'+ring(onDays/12*100,onDays+' of 12 sample days within your personal goal')+'<div class="goal-copy"><h3>'+onDays+' of 12 days within your goal.</h3><p>Your average: <strong>'+f(avg)+' L / person / day</strong><br>Your goal: '+goal+' L / person / day</p><span class="reward-chip">✦ '+(avg<=goal?"Average on track — keep an eye on the alert.":"Room to learn — every household is different.")+'</span></div></div>';
+ updateGoalPreview();
+ $("badges").innerHTML='<div class="badge"><span>🌱</span><div><strong>First look</strong><small>Opened your water overview</small></div></div>'+
+ '<div class="badge '+(checked?"":"locked")+'"><span>✦</span><div><strong>Curious drop</strong><small>'+(checked?"Six demo check-ins completed":"Six check-ins · "+(checked?6:5)+" / 6")+'</small></div></div>'+
+ '<div class="badge '+(learning?"":"locked")+'"><span>🔎</span><div><strong>Know your numbers</strong><small>'+(learning?"Comparison method explored":"Explore how comparisons work")+'</small></div></div>'+
+ '<div class="badge '+(avg<=goal?"":"locked")+'"><span>◎</span><div><strong>On my own track</strong><small>'+(avg<=goal?"Sample average within your goal":"Your average is above your goal")+'</small></div></div>';
+ $("challenges").innerHTML=
+ '<article class="card challenge"><div class="emoji">◷</div><h2>Make a moment for water.</h2><p>Check your overview on six days. A learning habit, not a water-saving claim.</p><div class="track"><i style="width:'+(checked?100:83.33)+'%"></i></div><p class="caption">'+(checked?6:5)+' of 6 sample check-ins</p><button class="btn '+(checked?"soft":"green")+'" onclick="checkIn()" '+(checked?"disabled":"")+'>'+(checked?"✓ Little win unlocked":"Check in today")+'</button></article>'+
+ '<article class="card challenge"><div class="emoji">⌑</div><h2>Try one thoughtful habit.</h2><p>Choose one tip to try. We’ll keep it as a commitment, then you can compare future readings.</p><p class="caption">'+(habit?"Your plan: try a full laundry load.":"A small experiment for your next laundry day.")+'</p><button class="btn '+(habit?"soft":"green")+'" onclick="commitHabit()">'+(habit?"✓ Habit added to my plan":"I’ll try a full laundry load")+'</button></article>'+
+ '<article class="card challenge"><div class="emoji">◉</div><h2>Give the laundry signal a look.</h2><p>Review the sensor, inspect the branch and verify normal flow after any repair.</p><p class="caption">'+(phase==="resolved"?"Verified in this simulation. No savings attributed yet.":"An active alert stays visible until flow is verified.")+'</p><button class="btn orange" onclick="openZone(\'laundry\')">'+(phase==="resolved"?"Review follow-up":"Open investigation")+' →</button></article>';
+}
+function updateGoalPreview(){
+ const avg=sum(current)/12/persons,draft=+$("goalSlider").value;
+ draftGoal=draft;$("goalValue").textContent=draft;
+ $("goalState").textContent=avg<=draft?"Sample average on track":"A goal to work towards";
+ const within=current.filter(v=>v/persons<=draft).length;
+ $("goalPreview").textContent="With this goal, "+within+" of the 12 sample days are within range. Your current average is "+f(avg)+" L per person per day. Changing your goal changes the target, not your measured water usage.";
+}
+function saveGoal(){goal=draftGoal;renderGoal();toast("Personal goal updated. Your historical readings stay the same.");}
+function renderChecks(){
+ $("checkDays").innerHTML=["Fri","Sat","Sun","Mon","Tue","Wed","Thu"].map((d,i)=>'<div class="day '+(i<5||i===6&&checked?"done":i===6?"today":"")+'"><i>'+(i<5||i===6&&checked?"✓":i===6?"○":"·")+'</i>'+d+'</div>').join("");
+ $("checkButton").disabled=checked;$("checkButton").textContent=checked?"✓ Checked in. See you next time.":"✓ I checked my water today";
+}
+function checkIn(){
+ if(checked){toast("Today’s demo check-in is already recorded.");return;}
+ checked=true;renderChecks();renderGoal();confetti();toast("Curious drop unlocked ✦ A little more awareness, one day at a time.");
+}
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ $("celebrate").innerHTML=Array.from({length:28},(_,i)=>'<i class="confetti" style="left:'+Math.random()*100+'%;background:'+["#f4c56a","#06402b","#ff7800","#9bbf8d"][i%4]+';animation-delay:'+Math.random()*.35+'s;transform:rotate('+Math.random()*100+'deg)"></i>').join("");
+ setTimeout(()=>{$("celebrate").innerHTML=""},2000);
+}
+function commitHabit(){habit=!habit;renderGoal();toast(habit?"Habit added to your plan. Savings will depend on future measured usage.":"Habit removed from your plan.");}
+function renderInsights(){
+ const m=metrics(),max=Math.max(...m.a,...m.b);
+ $("trendCaption").textContent=(period===12?"1–12":"6–12")+" October vs. November · Litres per household per day";
+ $("trendDays").innerHTML=m.a.map((v,i)=>'<div class="trend-col" title="'+(13-period+i)+' Nov: '+v+' L; matching October day: '+m.b[i]+' L"><div class="pair"><i style="height:'+m.b[i]/max*125+'px"></i><i style="height:'+v/max*125+'px;background:'+(v>430?"#ff7800":"#06402b")+'"></i></div>'+(13-period+i)+'</div>').join("");
+ $("trendExplain").textContent="Your household used "+f(Math.abs(m.saved))+" L "+(m.saved>=0?"less":"more")+" across the same "+period+" days. The orange days are still worth investigating, even when the overall month is lower.";
+ $("costBreakdown").innerHTML='<div class="money-row"><span>November · '+f(m.used)+' L ÷ 1,000 × '+euro(tariff)+'</span><strong>'+euro(m.used/1000*tariff)+'</strong></div><div class="money-row"><span>October · '+f(m.prior)+' L ÷ 1,000 × '+euro(tariff)+'</span><strong>'+euro(m.prior/1000*tariff)+'</strong></div><div class="money-row"><span>Difference in variable charges</span><strong>'+euro(Math.abs(m.saved)/1000*tariff)+' '+(m.saved>=0?"lower":"higher")+'</strong></div>';
+ renderTip();
+}
+function renderTip(){
+ const t=tips[tipIndex];
+ $("tipContent").innerHTML='<div class="tips"><div class="tip-emoji">'+t.icon+'</div><div><h3>'+t.title+'</h3><p class="sub" style="margin:8px 0 14px">'+t.text+'</p><button class="btn soft" onclick="habit=true;renderGoal();toast(\'Idea added to your habit plan. No water savings are assumed.\')">Add a small experiment +</button></div></div><p class="caption" style="margin-top:17px">Tip '+(tipIndex+1)+' of '+tips.length+' · Try what fits your routine.</p>';
+}
+function nextTip(){tipIndex=(tipIndex+1)%tips.length;renderTip();}
+function phaseLabel(){return {new:"Needs review",ack:"Inspection in progress",repair:"Awaiting a new reading",resolved:"Latest flow verified"}[phase];}
+function timeline(){
+ return '<div class="event"><i></i><div><strong>12 Nov · 19:00 · Flow within range</strong><p>Laundry branch matched its sample evening baseline.</p></div></div>'+
+ '<div class="event"><i class="orange"></i><div><strong>20:00–21:00 · Elevated flow persisted</strong><p>Two hourly samples above the 3 L/h overnight threshold.</p></div></div>'+
+ '<div class="event"><i class="orange"></i><div><strong>21:00 · Possible leak flagged</strong><p>IA-203 · Washing-machine and utility-sink supply.</p></div></div>'+
+ (phase!=="new"?'<div class="event"><i></i><div><strong>Administrator · Alert reviewed</strong><p>Inspection noted in this simulation.</p></div></div>':'')+
+ (phase==="repair"||phase==="resolved"?'<div class="event"><i></i><div><strong>Repair reported by user</strong><p>The meter must show normal flow before the event closes.</p></div></div>':'')+
+ (phase==="resolved"?'<div class="event"><i style="background:#06402b"></i><div><strong>23:30 · New sample: 1 L/h</strong><p>Below the 3 L/h threshold. Earlier readings retained; continued monitoring recommended.</p></div></div>':'')+
+ (falseFeedback?'<div class="event"><i></i><div><strong>Feedback · Possible expected appliance use</strong><p>Feedback recorded for review. Elevated flow has not been dismissed.</p></div></div>':'');
+}
+function renderLeak(){
+ $("leakPhase").textContent=phaseLabel();$("leakPhase").className="pill "+(activeLeak()?"warn":"");
+ $("leakTimeline").innerHTML=timeline();
+ $("leakFlow").innerHTML=(activeLeak()?8:1)+' <small>L/h latest branch flow</small>';
+}
+function resetLeak(){phase="new";falseFeedback=false;render();toast("Laundry investigation reset. Historical water usage is unchanged.");}
+function openDialog(title,eyebrow,sub,body,small=false){
+ if(!$("overlay").classList.contains("open"))lastFocus=document.activeElement;
+ $("dialogTitle").textContent=title;$("dialogEyebrow").textContent=eyebrow;$("dialogSub").textContent=sub;
+ $("dialogBody").innerHTML=body;$("dialog").classList.toggle("small",small);
+ $("overlay").classList.add("open");document.body.style.overflow="hidden";$("closeModal").focus();
+}
+function closeModal(){
+ $("overlay").classList.remove("open");document.body.style.overflow="";
+ if(lastFocus&&lastFocus.isConnected)lastFocus.focus();
+}
+function plan(selected){
+ return '<div class="plan"><svg viewBox="0 0 390 365" role="img" aria-label="Schematic apartment zone map"><rect x="15" y="15" width="360" height="335" rx="13" fill="#fcfdf9" stroke="#dce5d8"/><text x="35" y="40" fill="#7c8784" font-size="9">APARTMENT 2B · SCHEMATIC, NOT TO SCALE</text><path d="M100 100H290M195 100V300M100 200H290M100 300H290" stroke="#dfe8d9" stroke-width="6" fill="none"/>'+
+ rooms.map(r=>'<g role="button" tabindex="0" aria-label="Select '+r.name+'" onclick="openZone(\''+r.id+'\')" onkeydown="if(event.key===\'Enter\')openZone(\''+r.id+'\')" style="cursor:pointer"><rect x="'+(r.x-65)+'" y="'+(r.y-33)+'" width="130" height="70" rx="10" fill="'+(selected===r.id?"#fff0df":"#edf3e9")+'" stroke="'+(selected===r.id?"#ff7800":"#d4dfcd")+'" stroke-width="'+(selected===r.id?2:1)+'"/><circle cx="'+r.x+'" cy="'+(r.y-11)+'" r="6" fill="'+(r.id==="laundry"&&activeLeak()?"#ff7800":"#06402b")+'"/><text x="'+r.x+'" y="'+(r.y+10)+'" text-anchor="middle" font-size="10" fill="#202a44">'+r.name+'</text><text x="'+r.x+'" y="'+(r.y+24)+'" text-anchor="middle" font-size="8" fill="#7c8784">'+r.sensor+'</text></g>').join("")+'</svg></div>';
+}
+function branchChart(room){
+ const flow=room.id==="laundry"?[1,1,1,2,8,8,8,activeLeak()?8:1]:[0,1,room.flow,1,0,room.flow,room.flow,room.flow];
+ const max=Math.max(...flow,room.threshold)+2,x=i=>30+i*40,y=v=>130-v/max*100;
+ return '<svg viewBox="0 0 350 160" style="width:100%;padding:5px 15px" role="img" aria-label="Recent branch flow samples"><path d="M30 '+y(room.threshold)+'H310" stroke="#bba16b" stroke-dasharray="4 4"/>'+flow.slice(1).map((v,j)=>'<path d="M'+x(j)+','+y(flow[j])+'L'+x(j+1)+','+y(v)+'" stroke="'+(v>room.threshold?"#ff7800":"#06402b")+'" stroke-width="3" fill="none"/>').join("")+'<text x="30" y="151" font-size="9" fill="#7c8784">16:00</text><text x="310" y="151" text-anchor="end" font-size="9" fill="#7c8784">'+(room.id==="laundry"&&!activeLeak()?"23:30":"23:00")+'</text><text x="30" y="17" font-size="9" fill="#7c8784">L/h · Dashed line: threshold</text></svg>';
+}
+function openZone(id){
+ modalKind="zone";selectedZone=id;
+ const r=rooms.find(z=>z.id===id),flag=id==="laundry",flow=flag&&!activeLeak()?1:r.flow;
+ openDialog(r.name,"A closer look at your home",r.sensor+" · "+r.pipe,
+ '<div class="detail-metrics"><div class="mini-metric"><small>12 Nov usage</small><strong>'+r.used+' L</strong></div><div class="mini-metric"><small>Latest sample</small><strong style="color:'+(flow>r.threshold?"#cb6b17":"#06402b")+'">'+flow+' L/h</strong></div><div class="mini-metric"><small>Latest threshold</small><strong>'+r.threshold+' L/h</strong></div></div>'+
+ '<div class="detail-grid"><div class="card"><div class="card-head"><div><h2>Where to look</h2><p class="sub">'+r.position+'</p></div>'+status(r)+'</div>'+plan(id)+'</div><div><div class="card"><div class="card-head"><h2>Recent flow pattern</h2></div>'+branchChart(r)+'<div class="pad"><p class="caption">Hourly sample readings'+(flag&&!activeLeak()?", plus one simulated post-repair reading":"")+'. Threshold shown is illustrative.</p></div></div><div class="card lower"><div class="card-head"><h2>'+(flag?phaseLabel():"A quiet signal, for now.")+'</h2></div><div class="pad"><p class="sub">'+(flag?(activeLeak()?"Check the washing-machine inlet, utility sink and accessible connections. Arrange an inspection if the cause is unclear.":"The new sample is within range. Continue monitoring to confirm the pattern stays stable."):"This latest sample is within the expected range. Check accessible fixtures if you notice a change in use.")+'</p><div class="explain">The sensor locates a monitored branch, not the exact faulty fixture. Inspection confirms the cause. ItAcqua does not arrange repairs.</div>'+
+ (flag?'<div class="actions">'+
+ (phase==="new"?'<button class="btn green" onclick="advance(\'ack\')">1 · I’m checking this</button>':'')+
+ (phase==="ack"?'<button class="btn green" onclick="advance(\'repair\')">2 · Repair completed</button><button class="btn" onclick="reportExpected()">Could be expected use</button>':'')+
+ (phase==="repair"?'<button class="btn green" onclick="advance(\'resolved\')">3 · Simulate normal reading</button>':'')+
+ (phase==="resolved"?'<span class="pill">✓ New sample within range</span>':'')+'</div>':'')+
+ '</div></div></div></div>'+
+ (flag?'<div class="card lower"><div class="card-head"><h2>Investigation trail</h2></div><div class="timeline">'+timeline()+'</div></div>':''));
+}
+function advance(next){
+ phase=next;render();openZone("laundry");
+ toast(next==="ack"?"Review recorded. Inspect the branch before reporting an outcome.":next==="repair"?"Repair reported. Waiting for a new meter reading.":"New simulated sample is within range. Historical usage stays unchanged.");
+}
+function reportExpected(){
+ falseFeedback=true;renderLeak();openZone("laundry");
+ toast("Expected-use feedback recorded. The elevated-flow alert stays active pending normal readings.");
+}
+function openReading(day,litres,prior){
+ modalKind="reading";
+ openDialog(day+" November","Your daily water story","Synthetic household reading",
+ '<div class="number">'+litres+' <small>litres used</small></div><p class="sub">Matching October day: '+prior+' L.</p><div class="explain">This is '+f(litres/persons)+' L per person for your '+persons+'-person household. The sample daily alert threshold is 430 L; branch-level alerts are evaluated separately.</div><p class="caption" style="margin-top:15px">One day is a snapshot. Review the pattern across comparable days before attributing a change to a specific habit.</p>',true);
+}
+function openInfo(type){
+ modalKind="info";
+ const m=metrics();
+ if(type==="comparison"){
+  learning=true;renderGoal();
+  openDialog("Context, not a competition.","Know your numbers","All peer and area values in this concept are synthetic.",
+   '<h3>Your average: '+f(m.perPerson)+' L / person / day</h3><div class="explain">'+f(m.used)+' L ÷ '+period+' days ÷ '+persons+' people = '+m.perPerson.toFixed(1)+' L per person per day.</div><p class="sub" style="margin-top:17px">'+sourceText()+'</p><p class="sub" style="margin-top:12px">A real service would disclose the time window, sample size, inclusion criteria and data coverage, using aggregated comparisons. Similar occupancy helps, but housing type and lifestyle still matter.</p><div class="reward-chip">✦ Know your numbers · Learning badge unlocked</div>',true);
+ }else{
+  const base=$("moneyCompare").value==="last"?m.prior:m.peerTotal;
+  openDialog("A small saving, honestly estimated.","Your water wallet","A volume-based comparison using one assumed price.",
+   '<h3>'+f(Math.abs(base-m.used))+' L '+(base>=m.used?"less":"more")+' water than the selected comparison.</h3><div class="explain">'+f(Math.abs(base-m.used))+' ÷ 1,000 × '+euro(tariff)+' / m³ = <strong>'+euro(Math.abs(base-m.used)/1000*tariff)+'</strong> '+(base>=m.used?"lower":"higher")+' estimated variable charges.</div><p class="sub" style="margin-top:15px">The price is illustrative and editable. Fixed charges, taxes and tiered or service-specific pricing are not modelled. No repair-related savings are assumed, and using less water does not establish which habit caused the change.</p><button class="btn green" style="margin-top:17px" onclick="openSettings()">Edit my assumptions →</button>',true);
+ }
+}
+function openSettings(){
+ modalKind="settings";
+ openDialog("Make the comparison yours.","Your household","These preferences apply only within this open preview.",
+ '<label class="field">People living in this household<input id="peopleInput" type="number" min="1" max="10" step="1" value="'+persons+'"></label><label class="field">Illustrative variable water price · € / m³<input id="tariffInput" type="number" min=".1" max="25" step=".1" value="'+tariff+'"></label><div class="explain">Updating household size normalises the same readings per person. It does not change metered usage. The similar-home sample is illustrative for the selected occupancy.</div><button class="btn green" style="margin-top:17px" onclick="saveSettings()">Update my view</button>',true);
+}
+function saveSettings(){
+ const p=+$("peopleInput").value,t=+$("tariffInput").value;
+ if(!Number.isInteger(p)||p<1||p>10||!Number.isFinite(t)||t<.1||t>25){toast("Choose 1–10 people and a price between €0.10 and €25 per m³.");return;}
+ persons=p;tariff=t;render();closeModal();toast("Household assumptions updated. All water readings remain unchanged.");
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.querySelectorAll(".period button").forEach(b=>b.onclick=()=>{
+ period=+b.dataset.period;
+ document.querySelectorAll(".period button").forEach(a=>a.classList.toggle("on",a===b));render();
+});
+document.querySelectorAll(".benchmark button").forEach(b=>b.onclick=()=>{
+ benchmark=b.dataset.benchmark;
+ document.querySelectorAll(".benchmark button").forEach(a=>a.classList.toggle("on",a.dataset.benchmark===benchmark));render();
+});
+$("moneyCompare").onchange=renderWallet;
+$("goalSlider").oninput=updateGoalPreview;
+$("overlay").onclick=e=>{if(e.target===$("overlay"))closeModal()};
+document.addEventListener("keydown",e=>{
+ if(!$("overlay").classList.contains("open"))return;
+ if(e.key==="Escape"){closeModal();return;}
+ if(e.key==="Tab"){
+  const els=[...$("dialog").querySelectorAll('button:not(:disabled),input,select,[tabindex="0"]')].filter(x=>x.getClientRects().length);
+  const first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+render();
+</script>
+</body>
+</html>
